@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Research Reports - REVIEWGUARD{% endblock %}
+
+{% block page_title %}Research Reports{% endblock %}
+{% block page_subtitle %}Download research findings and analysis data{% endblock %}
+
+{% block content %}
+
+<div class="section">
+    <h3 class="section-title">Available Reports</h3>
+    
+    <div class="grid grid-2">
+        <a href="/api/reports/predictions-csv" style="text-decoration: none; color: inherit;">
+            <div class="card" style="cursor: pointer; transition: all 0.3s ease;">
+                <div style="font-size: 32px; margin-bottom: 16px;">📊</div>
+                <h4 style="margin-bottom: 8px;">Prediction History CSV</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Download all your prediction records in CSV format for analysis.
+                </p>
+                <div class="btn btn-outline" style="display: inline-flex;">
+                    <i class="fas fa-download"></i> Download CSV
+                </div>
+            </div>
+        </a>
+
+        <a href="/api/reports/metrics-json" style="text-decoration: none; color: inherit;">
+            <div class="card" style="cursor: pointer; transition: all 0.3s ease;">
+                <div style="font-size: 32px; margin-bottom: 16px;">📈</div>
+                <h4 style="margin-bottom: 8px;">Model Metrics JSON</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Export current model performance metrics as structured JSON data.
+                </p>
+                <div class="btn btn-outline" style="display: inline-flex;">
+                    <i class="fas fa-download"></i> Download JSON
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="section">
+    <h3 class="section-title">Current Metrics Summary</h3>
+    
+    <div class="card">
+        <div id="metrics-content">
+            <div style="text-align: center; padding: 40px;">
+                <div class="spinner"></div>
+                <p style="color: var(--text-secondary); margin-top: 16px;">Loading metrics...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadMetrics() {
+        try {
+            const response = await fetch('/api/stats');
+            const data = await response.json();
+            
+            const total = data.total_predictions || 0;
+            const ai = data.ai_predictions || 0;
+            const human = data.human_predictions || 0;
+            const confidence = data.average_confidence || 0;
+            
+            document.getElementById('metrics-content').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div style="padding: 20px; background: rgba(78, 205, 196, 0.05); border: 1px solid var(--primary-color); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">Total Predictions</div>
+                        <div style="font-size: 28px; font-weight: 700; color: var(--primary-color);">${total}</div>
+                    </div>
+                    
+                    <div style="padding: 20px; background: rgba(255, 107, 107, 0.05); border: 1px solid var(--secondary-color); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">AI Detected</div>
+                        <div style="font-size: 28px; font-weight: 700; color: var(--secondary-color);">${ai}</div>
+                    </div>
+                    
+                    <div style="padding: 20px; background: rgba(16, 185, 129, 0.05); border: 1px solid var(--success-color); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">Human Verified</div>
+                        <div style="font-size: 28px; font-weight: 700; color: var(--success-color);">${human}</div>
+                    </div>
+                    
+                    <div style="padding: 20px; background: rgba(78, 205, 196, 0.05); border: 1px solid var(--primary-color); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">Average Confidence</div>
+                        <div style="font-size: 28px; font-weight: 700; color: var(--primary-color);">${(confidence * 100).toFixed(1)}%</div>
+                    </div>
+                </div>
+            `;
+        } catch (error) {
+            console.error('Error loading metrics:', error);
+            document.getElementById('metrics-content').innerHTML = `
+                <div style="text-align: center; padding: 40px; color: var(--danger-color);">
+                    <i class="fas fa-exclamation-circle"></i> Error loading metrics
+                </div>
+            `;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMetrics);
+</script>
+
+{% endblock %}

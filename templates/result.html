@@ -1,0 +1,769 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result - REVIEWGUARD{% endblock %}
+
+{% block page_title %}Analysis Result{% endblock %}
+{% block page_subtitle %}Detailed prediction analysis{% endblock %}
+
+{% block content %}
+
+<div class="result-container">
+    
+    <!-- PREDICTION SUMMARY -->
+    <div class="card main-prediction">
+        <div class="prediction-header">
+            <div>
+                <div class="prediction-label" id="result-prediction">
+                    🤖 AI-Generated
+                </div>
+                <div class="prediction-subtitle">Review Analysis</div>
+            </div>
+            <div class="confidence-display">
+                <div class="large-confidence" id="result-confidence">87%</div>
+                <div class="confidence-level" id="result-level">High Confidence</div>
+            </div>
+        </div>
+
+        <div class="reviewed-text-section">
+            <div class="reviewed-text-label">Analyzed Review:</div>
+            <div class="reviewed-text" id="result-text">
+                <!-- Review text will be shown here -->
+            </div>
+        </div>
+
+        <div class="summary-info">
+            <div class="info-row">
+                <span class="info-label">Review Length:</span>
+                <span class="info-value" id="result-length">--</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Prediction Method:</span>
+                <span class="info-value">Ensemble (5 Models)</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Analyzed at:</span>
+                <span class="info-value" id="result-time">--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <span>
+            <strong>Important:</strong> This is a probabilistic prediction. It should not be treated as definitive proof. 
+            AI detection is an active research area with limitations.
+        </span>
+    </div>
+
+    <!-- DETAILED METRICS SECTION -->
+    <div class="section">
+        <h3 class="section-title">Detailed Metrics</h3>
+        
+        <div class="grid grid-2">
+            
+            <!-- Accuracy Metrics -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-bullseye"></i> Accuracy Metrics
+                    </div>
+                </div>
+                
+                <div class="metrics-list">
+                    <div class="metric">
+                        <div class="metric-name">Accuracy</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: 85%"></div>
+                        </div>
+                        <div class="metric-value">85.0%</div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-name">Precision</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: 83%"></div>
+                        </div>
+                        <div class="metric-value">83.4%</div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-name">Recall</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: 87%"></div>
+                        </div>
+                        <div class="metric-value">87.1%</div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-name">F1-Score</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: 85%"></div>
+                        </div>
+                        <div class="metric-value">85.2%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confidence Breakdown -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-chart-pie"></i> Model Confidence
+                    </div>
+                </div>
+                
+                <div class="confidence-breakdown">
+                    <div class="confidence-item">
+                        <div class="confidence-item-header">
+                            <span class="confidence-item-label">AI-Generated</span>
+                            <span class="confidence-item-value" id="conf-ai">87%</span>
+                        </div>
+                        <div class="confidence-item-bar">
+                            <div class="confidence-item-fill ai" style="width: 87%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="confidence-item">
+                        <div class="confidence-item-header">
+                            <span class="confidence-item-label">Human-Written</span>
+                            <span class="confidence-item-value" id="conf-human">13%</span>
+                        </div>
+                        <div class="confidence-item-bar">
+                            <div class="confidence-item-fill human" style="width: 13%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- INDIVIDUAL MODEL RESULTS -->
+    <div class="section">
+        <h3 class="section-title">Individual Model Predictions</h3>
+        
+        <div class="models-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                        <th>Certainty</th>
+                    </tr>
+                </thead>
+                <tbody id="model-results-table">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="model-info">
+            <p>
+                <strong>Ensemble Voting:</strong> The final prediction is determined by majority vote across all 5 models. 
+                When 3 or more models agree on AI-generated, the ensemble predicts AI. Otherwise, it predicts human-written.
+            </p>
+        </div>
+    </div>
+
+    <!-- LINGUISTIC FEATURES -->
+    <div class="section">
+        <h3 class="section-title">Linguistic Features Analysis</h3>
+        
+        <div class="features-section">
+            <div class="grid grid-2">
+                
+                <!-- Text Statistics -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-font"></i> Text Statistics
+                        </div>
+                    </div>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span class="feature-label">Word Count</span>
+                            <span class="feature-value" id="feat-words">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Character Count</span>
+                            <span class="feature-value" id="feat-chars">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Sentence Count</span>
+                            <span class="feature-value" id="feat-sentences">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Avg Word Length</span>
+                            <span class="feature-value" id="feat-word-len">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Avg Sentence Length</span>
+                            <span class="feature-value" id="feat-sent-len">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Max Sentence Length</span>
+                            <span class="feature-value" id="feat-max-sent">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stylistic Features -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-pen"></i> Stylistic Features
+                        </div>
+                    </div>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span class="feature-label">Vocabulary Diversity</span>
+                            <span class="feature-value" id="feat-vocab">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Unique Words</span>
+                            <span class="feature-value" id="feat-unique">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Exclamation Marks</span>
+                            <span class="feature-value" id="feat-exclaim">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Question Marks</span>
+                            <span class="feature-value" id="feat-question">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Periods</span>
+                            <span class="feature-value" id="feat-period">--</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-label">Stop Word Frequency</span>
+                            <span class="feature-value" id="feat-stopwords">--</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERPRETATION GUIDE -->
+    <div class="section">
+        <h3 class="section-title">How to Interpret Results</h3>
+        
+        <div class="grid grid-2">
+            
+            <div class="interpretation-card">
+                <div class="interp-title">
+                    <i class="fas fa-lightbulb"></i> AI-Generated Indicators
+                </div>
+                <ul class="interp-list">
+                    <li>Formal, verbose language</li>
+                    <li>Long, complex sentences</li>
+                    <li>Unusual word choices ("exceptional", "paradigm")</li>
+                    <li>Perfect grammar throughout</li>
+                    <li>Repetitive phrasing patterns</li>
+                    <li>Low use of personal pronouns</li>
+                    <li>High vocabulary diversity</li>
+                </ul>
+            </div>
+
+            <div class="interpretation-card">
+                <div class="interp-title">
+                    <i class="fas fa-user"></i> Human-Written Indicators
+                </div>
+                <ul class="interp-list">
+                    <li>Casual, natural language</li>
+                    <li>Short, varied sentences</li>
+                    <li>Common, everyday vocabulary</li>
+                    <li>Minor grammar variations</li>
+                    <li>Unique personal experiences</li>
+                    <li>Use of personal pronouns</li>
+                    <li>Natural punctuation patterns</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="section action-buttons">
+        <a href="/analyze" class="btn btn-primary">
+            <i class="fas fa-magnifying-glass"></i> Analyze Another Review
+        </a>
+        <a href="/history" class="btn btn-outline">
+            <i class="fas fa-history"></i> View Analysis History
+        </a>
+        <a href="/" class="btn btn-outline">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+    </div>
+
+</div>
+
+<style>
+    .result-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    /* Main Prediction Card */
+    .main-prediction {
+        background: linear-gradient(135deg, rgba(78, 205, 196, 0.05) 0%, rgba(255, 107, 107, 0.02) 100%);
+        border: 2px solid var(--primary-color);
+        margin-bottom: 24px;
+    }
+
+    .prediction-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .prediction-label {
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 8px;
+    }
+
+    .prediction-subtitle {
+        font-size: 13px;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .confidence-display {
+        text-align: right;
+    }
+
+    .large-confidence {
+        font-size: 48px;
+        font-weight: 700;
+        color: var(--primary-color);
+        line-height: 1;
+    }
+
+    .confidence-level {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 8px;
+    }
+
+    /* Reviewed Text Section */
+    .reviewed-text-section {
+        margin-bottom: 24px;
+    }
+
+    .reviewed-text-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .reviewed-text {
+        background: var(--darker-bg);
+        padding: 16px;
+        border-radius: var(--radius-md);
+        border-left: 3px solid var(--primary-color);
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--text-primary);
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    /* Summary Info */
+    .summary-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .info-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .info-value {
+        font-size: 14px;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    /* Sections */
+    .section {
+        margin-bottom: 40px;
+    }
+
+    .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        color: var(--text-primary);
+    }
+
+    /* Metrics */
+    .metrics-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .metric {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .metric-name {
+        width: 80px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .metric-bar {
+        flex: 1;
+        height: 8px;
+        background: var(--border-color);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .metric-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+    }
+
+    .metric-value {
+        width: 50px;
+        text-align: right;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    /* Confidence Breakdown */
+    .confidence-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .confidence-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .confidence-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .confidence-item-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .confidence-item-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .confidence-item-bar {
+        height: 12px;
+        background: var(--border-color);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .confidence-item-fill {
+        height: 100%;
+    }
+
+    .confidence-item-fill.ai {
+        background: linear-gradient(90deg, var(--secondary-color), #ff8787);
+    }
+
+    .confidence-item-fill.human {
+        background: linear-gradient(90deg, var(--success-color), #34d399);
+    }
+
+    /* Models Table */
+    .models-table {
+        overflow-x: auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-color);
+        margin-bottom: 20px;
+    }
+
+    .models-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .models-table th {
+        background: rgba(78, 205, 196, 0.05);
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-size: 12px;
+    }
+
+    .models-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 13px;
+    }
+
+    .models-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .models-table tr:hover {
+        background: rgba(78, 205, 196, 0.05);
+    }
+
+    .model-info {
+        padding: 16px;
+        background: rgba(78, 205, 196, 0.05);
+        border-radius: var(--radius-md);
+        border-left: 3px solid var(--primary-color);
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    /* Feature Lists */
+    .feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .feature-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .feature-item:last-child {
+        border-bottom: none;
+    }
+
+    .feature-label {
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+
+    .feature-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    /* Interpretation Cards */
+    .interpretation-card {
+        padding: 24px;
+        background: var(--dark-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+    }
+
+    .interp-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 16px;
+    }
+
+    .interp-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .interp-list li {
+        font-size: 13px;
+        color: var(--text-secondary);
+        padding-left: 20px;
+        position: relative;
+        line-height: 1.5;
+    }
+
+    .interp-list li:before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-top: 32px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-buttons .btn {
+        min-width: 220px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .prediction-header {
+            flex-direction: column;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .confidence-display {
+            text-align: left;
+        }
+
+        .large-confidence {
+            font-size: 36px;
+        }
+
+        .summary-info {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-buttons .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    // This page can be loaded via query parameters or from analyze page
+    // For now, it's a template that shows sample data
+    
+    // Function to display result (called from analyze page or loaded from URL params)
+    function displayResult(result) {
+        if (!result) {
+            console.log('Sample result page - data would be passed here');
+            return;
+        }
+
+        // Update prediction
+        const predLabel = document.getElementById('result-prediction');
+        const prediction = result.ensemble_prediction;
+        predLabel.textContent = prediction === 'ai' ? '🤖 AI-Generated' : '👤 Human-Written';
+
+        // Update confidence
+        const confidence = result.ensemble_confidence;
+        document.getElementById('result-confidence').textContent = (confidence * 100).toFixed(1) + '%';
+        
+        // Confidence level
+        let level = 'Uncertain';
+        if (confidence > 0.8) {
+            level = 'High Confidence';
+        } else if (confidence > 0.6) {
+            level = 'Moderate Confidence';
+        }
+        document.getElementById('result-level').textContent = level;
+
+        // Review text
+        document.getElementById('result-text').textContent = result.review_text;
+
+        // Review length
+        document.getElementById('result-length').textContent = result.review_length + ' words';
+
+        // Time
+        const now = new Date().toLocaleString();
+        document.getElementById('result-time').textContent = now;
+
+        // Confidence breakdown
+        document.getElementById('conf-ai').textContent = (confidence * 100).toFixed(1) + '%';
+        document.getElementById('conf-human').textContent = ((1 - confidence) * 100).toFixed(1) + '%';
+
+        // Model results table
+        const tableBody = document.getElementById('model-results-table');
+        tableBody.innerHTML = '';
+
+        const modelNames = {
+            'logistic_regression': 'Logistic Regression',
+            'svm': 'Support Vector Machine',
+            'random_forest': 'Random Forest'
+        };
+
+        for (const [modelKey, modelName] of Object.entries(modelNames)) {
+            if (result.model_predictions[modelKey]) {
+                const model = result.model_predictions[modelKey];
+                const certainty = model.confidence > 0.8 ? 'High' : model.confidence > 0.6 ? 'Moderate' : 'Low';
+                const row = `
+                    <tr>
+                        <td><strong>${modelName}</strong></td>
+                        <td>${model.prediction === 'ai' ? '🤖 AI' : '👤 Human'}</td>
+                        <td><strong>${(model.confidence * 100).toFixed(1)}%</strong></td>
+                        <td>${certainty}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            }
+        }
+
+        // Linguistic indicators
+        const ling = result.linguistic_indicators;
+        if (ling) {
+            document.getElementById('feat-words').textContent = Math.round(ling.word_count);
+            document.getElementById('feat-chars').textContent = Math.round(ling.character_count);
+            document.getElementById('feat-sentences').textContent = Math.round(ling.sentence_count);
+            document.getElementById('feat-word-len').textContent = ling.avg_word_length.toFixed(2);
+            document.getElementById('feat-sent-len').textContent = ling.avg_sentence_length.toFixed(2);
+            document.getElementById('feat-max-sent').textContent = Math.round(ling.max_sentence_length);
+            document.getElementById('feat-vocab').textContent = ling.vocabulary_diversity.toFixed(3);
+            document.getElementById('feat-unique').textContent = Math.round(ling.unique_word_count);
+            document.getElementById('feat-exclaim').textContent = Math.round(ling.exclamation_count);
+            document.getElementById('feat-question').textContent = Math.round(ling.question_count);
+            document.getElementById('feat-period').textContent = Math.round(ling.period_count);
+            document.getElementById('feat-stopwords').textContent = (ling.stopword_frequency * 100).toFixed(1) + '%';
+        }
+    }
+
+    // If result is passed from analyze page
+    if (window.lastAnalysisResult) {
+        displayResult(window.lastAnalysisResult);
+    }
+</script>
+
+{% endblock %}

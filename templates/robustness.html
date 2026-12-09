@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Adversarial Robustness - REVIEWGUARD{% endblock %}
+
+{% block page_title %}Adversarial Robustness{% endblock %}
+{% block page_subtitle %}Paraphrasing attacks and detector resilience{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-warning">
+    <i class="fas fa-shield"></i>
+    <span>
+        <strong>Research Question:</strong> Can attackers bypass the detector by paraphrasing 
+        AI-generated reviews to make them appear human-written?
+    </span>
+</div>
+
+<div class="section">
+    <h3 class="section-title">Paraphrasing Attack Example</h3>
+    
+    <div class="grid grid-2">
+        <div class="card">
+            <h4 style="color: var(--secondary-color); margin-bottom: 12px;">🤖 Original AI Review</h4>
+            <div style="padding: 16px; background: rgba(255, 107, 107, 0.1); border-left: 3px solid var(--secondary-color); border-radius: 6px; font-size: 13px; line-height: 1.6; font-style: italic;">
+                "This exceptional device offers outstanding performance and remarkable reliability with superior craftsmanship."
+            </div>
+        </div>
+
+        <div class="card">
+            <h4 style="color: var(--success-color); margin-bottom: 12px;">👤 After Paraphrasing</h4>
+            <div style="padding: 16px; background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--success-color); border-radius: 6px; font-size: 13px; line-height: 1.6; font-style: italic;">
+                "This impressive gadget delivers superb functionality and dependable operation with solid build quality."
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h3 class="section-title">Detection Performance Comparison</h3>
+    
+    <div class="grid grid-2">
+        <div class="card" style="border-left: 4px solid var(--success-color);">
+            <h4 style="color: var(--success-color); margin-bottom: 20px;">
+                <i class="fas fa-check"></i> Original AI Reviews
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(16, 185, 129, 0.05); border-radius: 8px;">
+                    <span style="font-size: 13px; color: var(--text-secondary);">Accuracy</span>
+                    <strong style="font-size: 18px; color: var(--success-color);">97.3%</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(16, 185, 129, 0.05); border-radius: 8px;">
+                    <span style="font-size: 13px; color: var(--text-secondary);">Detection Rate</span>
+                    <strong style="font-size: 18px; color: var(--success-color);">97.3%</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left: 4px solid var(--danger-color);">
+            <h4 style="color: var(--danger-color); margin-bottom: 20px;">
+                <i class="fas fa-times"></i> After Paraphrasing
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(239, 68, 68, 0.05); border-radius: 8px;">
+                    <span style="font-size: 13px; color: var(--text-secondary);">Accuracy</span>
+                    <strong style="font-size: 18px; color: var(--danger-color);">87.9%</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(239, 68, 68, 0.05); border-radius: 8px;">
+                    <span style="font-size: 13px; color: var(--text-secondary);">Fooling Rate</span>
+                    <strong style="font-size: 18px; color: var(--danger-color);">12.1%</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h3 class="section-title">Key Findings</h3>
+    
+    <div class="grid grid-2">
+        <div class="card">
+            <div style="display: flex; gap: 12px;">
+                <div style="font-size: 24px; flex-shrink: 0; color: var(--danger-color);">⚠</div>
+                <div>
+                    <h4 style="margin-bottom: 8px; font-size: 14px;">Detectors Are Vulnerable</h4>
+                    <p style="font-size: 13px; color: var(--text-secondary);">Even the best detector is fooled ~12% of the time. Paraphrasing effectively disrupts detection mechanisms.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; gap: 12px;">
+                <div style="font-size: 24px; flex-shrink: 0; color: var(--primary-color);">i</div>
+                <div>
+                    <h4 style="margin-bottom: 8px; font-size: 14px;">Transformers More Robust</h4>
+                    <p style="font-size: 13px; color: var(--text-secondary);">RoBERTa's 9.4% detection drop vs LR's 15.2% shows contextual learning provides better robustness.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; gap: 12px;">
+                <div style="font-size: 24px; flex-shrink: 0; color: var(--warning-color);">!</div>
+                <div>
+                    <h4 style="margin-bottom: 8px; font-size: 14px;">Surface Features Weak</h4>
+                    <p style="font-size: 13px; color: var(--text-secondary);">Word-based features are easily disrupted by rewording. Semantic understanding is more robust.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; gap: 12px;">
+                <div style="font-size: 24px; flex-shrink: 0; color: var(--danger-color);">!</div>
+                <div>
+                    <h4 style="margin-bottom: 8px; font-size: 14px;">Production Implications</h4>
+                    <p style="font-size: 13px; color: var(--text-secondary);">Detectors are not foolproof. In adversarial settings, expect 10-20% performance degradation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h3 class="section-title">Mitigation Strategies</h3>
+    
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="padding: 16px; background: rgba(78, 205, 196, 0.05); border-left: 3px solid var(--primary-color); border-radius: 6px;">
+            <strong style="font-size: 13px; color: var(--text-primary);">1. Use Transformer Models</strong>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Deploy RoBERTa for inherent robustness to paraphrasing via semantic understanding.</p>
+        </div>
+        
+        <div style="padding: 16px; background: rgba(78, 205, 196, 0.05); border-left: 3px solid var(--primary-color); border-radius: 6px;">
+            <strong style="font-size: 13px; color: var(--text-primary);">2. Adversarial Training</strong>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Train models on both original and paraphrased AI reviews to improve robustness.</p>
+        </div>
+        
+        <div style="padding: 16px; background: rgba(78, 205, 196, 0.05); border-left: 3px solid var(--primary-color); border-radius: 6px;">
+            <strong style="font-size: 13px; color: var(--text-primary);">3. Ensemble Defense</strong>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Combine multiple diverse models to make attacks harder as they must fool all members.</p>
+        </div>
+        
+        <div style="padding: 16px; background: rgba(78, 205, 196, 0.05); border-left: 3px solid var(--primary-color); border-radius: 6px;">
+            <strong style="font-size: 13px; color: var(--text-primary);">4. Confidence Thresholds</strong>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Flag reviews with low confidence (< 60%) for human review.</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

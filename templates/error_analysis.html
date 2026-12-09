@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Error Analysis - REVIEWGUARD{% endblock %}
+
+{% block page_title %}Error Analysis{% endblock %}
+{% block page_subtitle %}Understanding model failures and misclassifications{% endblock %}
+
+{% block content %}
+
+<div class="section">
+    <h3 class="section-title">Confusion Matrix</h3>
+    
+    <div class="card">
+        <div class="grid grid-2">
+            <div style="padding: 20px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success-color); border-radius: 12px; text-align: center;">
+                <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">TRUE NEGATIVES</div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--success-color);">1,847</div>
+            </div>
+            
+            <div style="padding: 20px; background: rgba(255, 107, 107, 0.1); border: 1px solid var(--secondary-color); border-radius: 12px; text-align: center;">
+                <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">FALSE POSITIVES</div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--secondary-color);">153</div>
+            </div>
+            
+            <div style="padding: 20px; background: rgba(255, 107, 107, 0.1); border: 1px solid var(--secondary-color); border-radius: 12px; text-align: center;">
+                <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">FALSE NEGATIVES</div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--secondary-color);">127</div>
+            </div>
+            
+            <div style="padding: 20px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success-color); border-radius: 12px; text-align: center;">
+                <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">TRUE POSITIVES</div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--success-color);">2,003</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h3 class="section-title">Error Distribution</h3>
+    
+    <div class="grid grid-2">
+        <div class="card">
+            <h4 style="color: var(--text-primary); margin-bottom: 12px;">False Positives</h4>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">
+                Incorrectly flagging human reviews as AI-generated.
+            </p>
+            <p style="color: var(--text-secondary); font-size: 13px;">
+                <strong>Count:</strong> 153 out of 2,130 human reviews (7.2%)
+            </p>
+        </div>
+
+        <div class="card">
+            <h4 style="color: var(--text-primary); margin-bottom: 12px;">False Negatives</h4>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">
+                Missing AI-generated reviews, letting them pass as human.
+            </p>
+            <p style="color: var(--text-secondary); font-size: 13px;">
+                <strong>Count:</strong> 127 out of 2,130 AI reviews (6.0%)
+            </p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

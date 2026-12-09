@@ -1,0 +1,551 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze Review - REVIEWGUARD{% endblock %}
+{% block page_title %}Analyze a Review{% endblock %}
+{% block page_subtitle %}Submit a product review to detect if it was AI-generated{% endblock %}
+
+{% block content %}
+
+<!-- ALERT -->
+<div class="alert alert-info fade-in">
+    <i class="fas fa-info-circle"></i>
+    <span>
+        <strong>Pro Tip:</strong> Our detector analyzes linguistic patterns to identify AI-generated reviews.
+        The more detailed your review, the more information is available for analysis.
+    </span>
+</div>
+
+<!-- MAIN FORM CARD -->
+<div class="card fade-in">
+    <div class="card-header">
+        <div class="card-title">
+            <i class="fas fa-magnifying-glass"></i> Review Analysis
+        </div>
+        <div class="step-label">STEP 1 OF 2</div>
+    </div>
+
+    <form id="analyze-form">
+
+        <!-- PRODUCT CATEGORY -->
+        <div class="form-group slide-in-left category-form-group"
+             style="animation-delay: 0.1s;">
+
+            <label for="category">Product Category</label>
+
+            <select id="category"
+                    name="category"
+                    class="category-select"
+                    required>
+                <option value="" selected disabled>
+                    -- Select a Product Category --
+                </option>
+                <option value="Books_5">Books</option>
+                <option value="Clothing_Shoes_and_Jewelry_5">Clothing, Shoes and Jewelry</option>
+                <option value="Electronics_5">Electronics</option>
+                <option value="Home_and_Kitchen_5">Home and Kitchen</option>
+                <option value="Kindle_Store_5">Kindle Store</option>
+                <option value="Movies_and_TV_5">Movies and TV</option>
+                <option value="Pet_Supplies_5">Pet Supplies</option>
+                <option value="Sports_and_Outdoors_5">Sports and Outdoors</option>
+                <option value="Tools_and_Home_Improvement_5">Tools and Home Improvement</option>
+                <option value="Toys_and_Games_5">Toys and Games</option>
+            </select>
+
+            <div class="form-hint">
+                Select the product category this review is about.
+            </div>
+        </div>
+
+        <!-- PRODUCT RATING -->
+        <div class="form-group slide-in-left"
+             style="animation-delay: 0.15s;">
+
+            <label for="rating">Product Rating</label>
+
+            <div class="rating-row">
+                <div id="star-rating" class="star-rating" role="group"
+                     aria-label="Rate the product from one to five stars">
+                    <button type="button" class="star" data-rating="1"
+                            aria-label="1 star">★</button>
+                    <button type="button" class="star" data-rating="2"
+                            aria-label="2 stars">★</button>
+                    <button type="button" class="star" data-rating="3"
+                            aria-label="3 stars">★</button>
+                    <button type="button" class="star" data-rating="4"
+                            aria-label="4 stars">★</button>
+                    <button type="button" class="star" data-rating="5"
+                            aria-label="5 stars">★</button>
+                </div>
+                <span id="rating-text" class="rating-text">Not rated</span>
+            </div>
+
+            <input type="hidden" id="rating" name="rating" value="">
+            <div class="form-hint">Click stars to rate the product.</div>
+        </div>
+
+        <!-- REVIEW TEXT -->
+        <div class="form-group slide-in-left"
+             style="animation-delay: 0.2s;">
+
+            <label for="review-text">Review Text</label>
+
+            <textarea
+                id="review-text"
+                name="review_text"
+                rows="6"
+                maxlength="5000"
+                placeholder="Paste or type the product review you want to analyze..."
+                required
+            ></textarea>
+
+            <div class="review-meta">
+                <div class="form-hint">Minimum 10 characters required.</div>
+                <div class="char-counter">
+                    <span id="char-count">0</span> / 5000 characters
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM ACTIONS -->
+        <div class="form-actions">
+            <button type="submit" class="btn" id="analyze-btn">
+                <i class="fas fa-bolt"></i> Analyze Review
+            </button>
+
+            <button type="reset" class="btn btn-outline" id="clear-btn">
+                <i class="fas fa-redo"></i> Clear Form
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTS SECTION -->
+<div id="results-section" style="display: none;">
+
+    <!-- PREDICTION CARD -->
+    <div class="card fade-in result-card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fas fa-check-circle"></i> Analysis Complete
+            </div>
+            <div class="step-label">STEP 2 OF 2</div>
+        </div>
+
+        <div class="result-grid">
+
+            <div class="result-panel">
+                <div class="result-label">Prediction</div>
+                <div id="prediction-result" class="prediction-icon"></div>
+                <div id="prediction-text" class="prediction-text"></div>
+            </div>
+
+            <div class="result-panel">
+                <div class="result-label">Ensemble Vote Agreement</div>
+                <div id="confidence-value" class="confidence-value">--</div>
+                <div id="confidence-level" class="confidence-level">
+                    Waiting for prediction
+                </div>
+                <div class="form-hint">
+                    Percentage of models voting for the selected class.
+                    This is not a calibrated probability.
+                </div>
+            </div>
+        </div>
+
+        <!-- MODEL PREDICTIONS -->
+        <div class="results-subsection">
+            <h4 class="results-heading">
+                <i class="fas fa-network-wired"></i>
+                Individual Model Predictions
+            </h4>
+            <div id="model-predictions" class="model-predictions"></div>
+        </div>
+
+        <!-- SELECTED CATEGORY -->
+        <div class="selected-category">
+            <span>Product Category</span>
+            <strong id="result-category">--</strong>
+        </div>
+    </div>
+
+    <!-- LINGUISTIC ANALYSIS -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fas fa-brain"></i> Linguistic Analysis
+            </div>
+        </div>
+
+        <div class="linguistic-grid">
+
+            <div class="linguistic-column">
+                <h4 class="linguistic-heading">Text Metrics</h4>
+
+                <div class="metric-row">
+                    <span>Word Count</span>
+                    <strong id="ling-words">--</strong>
+                </div>
+
+                <div class="metric-row">
+                    <span>Average Word Length</span>
+                    <strong id="ling-wordlen">--</strong>
+                </div>
+
+                <div class="metric-row">
+                    <span>Sentence Count</span>
+                    <strong id="ling-sentences">--</strong>
+                </div>
+
+                <div class="metric-row">
+                    <span>Average Sentence Length</span>
+                    <strong id="ling-sentlen">--</strong>
+                </div>
+            </div>
+
+            <div class="linguistic-column">
+                <h4 class="linguistic-heading">Vocabulary</h4>
+
+                <div class="metric-row">
+                    <span>Unique Words</span>
+                    <strong id="ling-unique">--</strong>
+                </div>
+
+                <div class="metric-row">
+                    <span>Vocabulary Diversity</span>
+                    <strong id="ling-vocab">--</strong>
+                </div>
+
+                <div class="metric-row">
+                    <span>Stop Word Frequency</span>
+                    <strong id="ling-stopwords">--</strong>
+                </div>
+
+                <div class="metric-row">
+                    <span>Pronoun Count</span>
+                    <strong id="ling-pronouns">--</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT ACTIONS -->
+    <div class="result-actions">
+        <button type="button" class="btn btn-secondary"
+                id="another-review-btn">
+            <i class="fas fa-redo"></i> Analyze Another Review
+        </button>
+
+        <a href="/history" class="btn btn-outline">
+            <i class="fas fa-history"></i> View History
+        </a>
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const form = document.getElementById("analyze-form");
+    if (!form) return;
+
+    const reviewText = document.getElementById("review-text");
+    const categorySelect = document.getElementById("category");
+    const ratingInput = document.getElementById("rating");
+    const ratingText = document.getElementById("rating-text");
+    const charCount = document.getElementById("char-count");
+    const stars = document.querySelectorAll(".star");
+    const analyzeButton = document.getElementById("analyze-btn");
+    const resultsSection = document.getElementById("results-section");
+    const clearButton = document.getElementById("clear-btn");
+
+    const ratingLabels = [
+        "", "Poor", "Fair", "Good", "Very Good", "Excellent"
+    ];
+
+    function updateCharacterCount() {
+        charCount.textContent = reviewText.value.length;
+    }
+
+    reviewText.addEventListener("input", updateCharacterCount);
+
+    // Product rating
+    function setRating(value) {
+        ratingInput.value = value || "";
+
+        stars.forEach(function (star) {
+            const selected = Number(star.dataset.rating) <= value;
+            star.classList.toggle("selected", selected);
+            star.setAttribute("aria-pressed", String(
+                Number(star.dataset.rating) === value
+            ));
+        });
+
+        ratingText.textContent = value
+            ? ratingLabels[value]
+            : "Not rated";
+    }
+
+    stars.forEach(function (star) {
+        star.addEventListener("click", function () {
+            setRating(Number(star.dataset.rating));
+        });
+    });
+
+    // Clear form
+    clearButton.addEventListener("click", function () {
+        setTimeout(function () {
+            setRating(0);
+            updateCharacterCount();
+            resultsSection.style.display = "none";
+            clearAlerts();
+        }, 0);
+    });
+
+    // Analyze another review
+    document.getElementById("another-review-btn")
+        .addEventListener("click", function () {
+            form.reset();
+            setRating(0);
+            updateCharacterCount();
+            resultsSection.style.display = "none";
+            clearAlerts();
+
+            form.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+    function clearAlerts() {
+        form.parentElement.querySelectorAll(".form-alert")
+            .forEach(function (element) {
+                element.remove();
+            });
+    }
+
+    function showAlert(message, type) {
+        clearAlerts();
+
+        const alert = document.createElement("div");
+        alert.className = "alert alert-" + type + " form-alert";
+
+        const icon = document.createElement("i");
+        icon.className = type === "danger"
+            ? "fas fa-exclamation-circle"
+            : "fas fa-info-circle";
+
+        const text = document.createElement("span");
+        text.textContent = message;
+
+        alert.appendChild(icon);
+        alert.appendChild(text);
+        form.parentElement.insertBefore(alert, form);
+    }
+
+    function displayResults(data, selectedCategory) {
+        const prediction = data.ensemble_prediction;
+        const voteAgreement = Number(data.ensemble_vote_ratio);
+
+        document.getElementById("prediction-result").textContent =
+            prediction === "ai" ? "🤖" : "👤";
+
+        document.getElementById("prediction-text").textContent =
+            prediction === "ai" ? "AI-Generated" : "Human-Written";
+
+        document.getElementById("confidence-value").textContent =
+            Number.isFinite(voteAgreement)
+                ? (voteAgreement * 100).toFixed(0) + "%"
+                : "N/A";
+
+        let agreementText = "Vote agreement unavailable";
+
+        if (Number.isFinite(voteAgreement)) {
+            if (voteAgreement === 1 || voteAgreement === 0) {
+                agreementText = "All models agree";
+            } else {
+                agreementText = "Models disagree";
+            }
+        }
+
+        document.getElementById("confidence-level").textContent =
+            agreementText;
+
+        const selectedOption = categorySelect.options[
+            categorySelect.selectedIndex
+        ];
+
+        document.getElementById("result-category").textContent =
+            selectedOption ? selectedOption.textContent.trim() : selectedCategory;
+
+        // Individual models
+        const modelPredictions = document.getElementById("model-predictions");
+        modelPredictions.replaceChildren();
+
+        const modelNames = {
+            logistic_regression: "Logistic Regression",
+            svm: "Support Vector Machine",
+            random_forest: "Random Forest"
+        };
+
+        const predictions = data.model_predictions || {};
+
+        Object.keys(modelNames).forEach(function (key) {
+            const pred = predictions[key];
+            if (!pred) return;
+
+            const card = document.createElement("div");
+            card.className = "model-card";
+
+            const heading = document.createElement("div");
+            heading.className = "model-name";
+            heading.textContent = modelNames[key];
+
+            const result = document.createElement("div");
+            result.className = "model-result";
+            result.textContent = pred.prediction === "ai"
+                ? "🤖 AI-Generated"
+                : "👤 Human-Written";
+
+            const confidence = document.createElement("div");
+            confidence.className = "model-confidence";
+
+            if (typeof pred.confidence === "number" &&
+                Number.isFinite(pred.confidence)) {
+                confidence.textContent =
+                    "AI probability: " +
+                    (pred.confidence * 100).toFixed(1) + "%";
+            } else {
+                confidence.textContent =
+                    key === "svm"
+                        ? "Probability not available"
+                        : "Confidence not available";
+            }
+
+            card.appendChild(heading);
+            card.appendChild(result);
+            card.appendChild(confidence);
+            modelPredictions.appendChild(card);
+        });
+
+        // Linguistic indicators
+        const ling = data.linguistic_indicators || {};
+
+        function setMetric(id, value) {
+            document.getElementById(id).textContent = value;
+        }
+
+        function numeric(value, digits) {
+            const number = Number(value);
+            return Number.isFinite(number) ? number.toFixed(digits) : "--";
+        }
+
+        setMetric("ling-words", numeric(ling.word_count, 0));
+        setMetric("ling-wordlen", numeric(ling.avg_word_length, 2));
+        setMetric("ling-sentences", numeric(ling.sentence_count, 0));
+        setMetric("ling-sentlen", numeric(ling.avg_sentence_length, 2));
+        setMetric("ling-unique", numeric(ling.unique_word_count, 0));
+        setMetric("ling-vocab", numeric(ling.vocabulary_diversity, 3));
+
+        const stopFrequency = Number(ling.stopword_frequency);
+        setMetric(
+            "ling-stopwords",
+            Number.isFinite(stopFrequency)
+                ? (stopFrequency * 100).toFixed(1) + "%"
+                : "--"
+        );
+
+        setMetric("ling-pronouns", numeric(ling.pronoun_count, 0));
+    }
+
+    // Form submission
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        clearAlerts();
+
+        const review = reviewText.value.trim();
+        const category = categorySelect.value;
+        const rating = ratingInput.value
+            ? Number(ratingInput.value)
+            : null;
+
+        if (!category) {
+            showAlert("Please select a product category.", "danger");
+            categorySelect.focus();
+            return;
+        }
+
+        if (review.length < 10) {
+            showAlert(
+                "Review must be at least 10 characters long.",
+                "danger"
+            );
+            reviewText.focus();
+            return;
+        }
+
+        if (review.length > 5000) {
+            showAlert(
+                "Review must not exceed 5000 characters.",
+                "danger"
+            );
+            return;
+        }
+
+        analyzeButton.disabled = true;
+        analyzeButton.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+
+        try {
+            const response = await fetch("/api/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    review_text: review,
+                    product_category: category,
+                    rating: rating
+                })
+            });
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch (parseError) {
+                throw new Error(
+                    "The server returned an invalid response. Check Flask."
+                );
+            }
+
+            if (!response.ok) {
+                throw new Error(data.error || "Analysis failed.");
+            }
+
+            if (!data.model_predictions ||
+                !data.ensemble_prediction) {
+                throw new Error(
+                    "The server response is missing prediction data."
+                );
+            }
+
+            displayResults(data, category);
+            resultsSection.style.display = "block";
+
+            resultsSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+            showAlert(error.message || "An unexpected error occurred.", "danger");
+        } finally {
+            analyzeButton.disabled = false;
+            analyzeButton.innerHTML =
+                '<i class="fas fa-bolt"></i> Analyze Review';
+        }
+    });
+
+    updateCharacterCount();
+    setRating(0);
+})();
+</script>
+
+{% endblock %}

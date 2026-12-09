@@ -1,0 +1,3 @@
+dataset,sample_count,accuracy,precision_CG,recall_CG,f1_CG
+Original reviews,24,1.0,1.0,1.0,1.0
+Paraphrased reviews,24,0.5416666666666666,0.5714285714285714,0.6153846153846154,0.5925925925925927

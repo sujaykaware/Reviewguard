@@ -1,0 +1,30 @@
+{
+    "experiment": "ReviewGuard robustness evaluation",
+    "detector_file": "C:\\Users\\sujay\\OneDrive\\Documents\\reviewguard\\models\\random_forest_model.pkl",
+    "vectorizer_file": "C:\\Users\\sujay\\OneDrive\\Documents\\reviewguard\\models\\tfidf_vectorizer.pkl",
+    "paraphrasing_model": "tuner007/pegasus_paraphrase",
+    "device": "cpu",
+    "random_state": 42,
+    "sample_requested": 50,
+    "sample_generated": 50,
+    "successful_changed_paraphrases": 24,
+    "unchanged_paraphrases": 0,
+    "failed_paraphrases": 26,
+    "original_metrics": {
+        "dataset": "Original reviews",
+        "sample_count": 24,
+        "accuracy": 1.0,
+        "precision_CG": 1.0,
+        "recall_CG": 1.0,
+        "f1_CG": 1.0
+    },
+    "paraphrased_metrics": {
+        "dataset": "Paraphrased reviews",
+        "sample_count": 24,
+        "accuracy": 0.5416666666666666,
+        "precision_CG": 0.5714285714285714,
+        "recall_CG": 0.6153846153846154,
+        "f1_CG": 0.5925925925925927
+    },
+    "interpretation": "A decrease in metrics after paraphrasing indicates reduced robustness on this sample. A small sample is preliminary evidence, not a final generalization claim."
+}

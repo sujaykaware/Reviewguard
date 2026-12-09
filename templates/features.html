@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Feature Analysis - REVIEWGUARD{% endblock %}
+
+{% block page_title %}Feature Analysis{% endblock %}
+{% block page_subtitle %}Important features for AI detection{% endblock %}
+
+{% block content %}
+
+<div class="section">
+    <h3 class="section-title">Top Discriminative Features</h3>
+    
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Feature</th>
+                    <th>Importance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>#1</strong></td>
+                    <td>Vocabulary Diversity</td>
+                    <td style="color: var(--primary-color); font-weight: 600;">0.847</td>
+                </tr>
+                <tr>
+                    <td><strong>#2</strong></td>
+                    <td>Avg Sentence Length</td>
+                    <td style="color: var(--primary-color); font-weight: 600;">0.823</td>
+                </tr>
+                <tr>
+                    <td><strong>#3</strong></td>
+                    <td>Word Count</td>
+                    <td style="color: var(--primary-color); font-weight: 600;">0.798</td>
+                </tr>
+                <tr>
+                    <td><strong>#4</strong></td>
+                    <td>Pronoun Frequency</td>
+                    <td style="color: var(--primary-color); font-weight: 600;">0.756</td>
+                </tr>
+                <tr>
+                    <td><strong>#5</strong></td>
+                    <td>Rare Word Frequency</td>
+                    <td style="color: var(--primary-color); font-weight: 600;">0.712</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="section">
+    <h3 class="section-title">AI vs Human Writing Patterns</h3>
+    
+    <div class="grid grid-2">
+        <div class="card">
+            <h4 style="color: var(--secondary-color); margin-bottom: 16px;">🤖 AI-Generated Reviews</h4>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px;">
+                <li style="padding: 12px; background: rgba(255, 107, 107, 0.05); border-radius: 6px; border-left: 3px solid var(--secondary-color); font-size: 13px;">Formal, verbose language</li>
+                <li style="padding: 12px; background: rgba(255, 107, 107, 0.05); border-radius: 6px; border-left: 3px solid var(--secondary-color); font-size: 13px;">Long, complex sentences</li>
+                <li style="padding: 12px; background: rgba(255, 107, 107, 0.05); border-radius: 6px; border-left: 3px solid var(--secondary-color); font-size: 13px;">High vocabulary diversity</li>
+                <li style="padding: 12px; background: rgba(255, 107, 107, 0.05); border-radius: 6px; border-left: 3px solid var(--secondary-color); font-size: 13px;">Perfect grammar</li>
+                <li style="padding: 12px; background: rgba(255, 107, 107, 0.05); border-radius: 6px; border-left: 3px solid var(--secondary-color); font-size: 13px;">Repetitive phrasing</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h4 style="color: var(--success-color); margin-bottom: 16px;">👤 Human-Written Reviews</h4>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px;">
+                <li style="padding: 12px; background: rgba(16, 185, 129, 0.05); border-radius: 6px; border-left: 3px solid var(--success-color); font-size: 13px;">Casual, natural language</li>
+                <li style="padding: 12px; background: rgba(16, 185, 129, 0.05); border-radius: 6px; border-left: 3px solid var(--success-color); font-size: 13px;">Short, varied sentences</li>
+                <li style="padding: 12px; background: rgba(16, 185, 129, 0.05); border-radius: 6px; border-left: 3px solid var(--success-color); font-size: 13px;">Common vocabulary</li>
+                <li style="padding: 12px; background: rgba(16, 185, 129, 0.05); border-radius: 6px; border-left: 3px solid var(--success-color); font-size: 13px;">Minor grammar variations</li>
+                <li style="padding: 12px; background: rgba(16, 185, 129, 0.05); border-radius: 6px; border-left: 3px solid var(--success-color); font-size: 13px;">Unique personal details</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Home - REVIEWGUARD{% endblock %}
+
+{% block page_title %}Welcome to REVIEWGUARD{% endblock %}
+{% block page_subtitle %}AI-Generated Product Review Detection & Research Analytics{% endblock %}
+
+{% block content %}
+
+<!-- KPI CARDS -->
+<div class="section">
+    <div class="grid grid-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Reviews Analyzed</div>
+            <div class="kpi-value" id="kpi-total">0</div>
+            <div class="kpi-detail">Total predictions</div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-label">AI Detected</div>
+            <div class="kpi-value" id="kpi-ai">0</div>
+            <div class="kpi-detail">AI-generated reviews</div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-label">Human Verified</div>
+            <div class="kpi-value" id="kpi-human">0</div>
+            <div class="kpi-detail">Human-written reviews</div>
+        </div>
+        
+        <div class="kpi-card">
+            <div class="kpi-label">Avg Confidence</div>
+            <div class="kpi-value" id="kpi-confidence">0%</div>
+            <div class="kpi-detail">Model certainty</div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CTA SECTION -->
+<div class="section">
+    <div class="card">
+        <div style="text-align: center; padding: 40px;">
+            <h2 style="font-size: 28px; margin-bottom: 12px; color: var(--primary-color);">
+                Detect AI-Generated Product Reviews
+            </h2>
+            <p style="color: var(--text-secondary); margin-bottom: 24px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                Using advanced machine learning and transformer-based NLP models to identify reviews written by artificial intelligence.
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <a href="/analyze" class="btn">
+                    <i class="fas fa-magnifying-glass"></i> Analyze a Review
+                </a>
+                <a href="/dashboard" class="btn btn-outline">
+                    <i class="fas fa-chart-line"></i> View Research Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RESEARCH OVERVIEW -->
+<div class="section">
+    <h3 class="section-title">Research Overview</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 24px;">
+        Our research investigates cross-LLM generalization and robustness of AI-generated review detectors.
+    </p>
+    
+    <div class="grid grid-3">
+        <a href="/dashboard" style="text-decoration: none; color: inherit;">
+            <div class="card">
+                <div style="font-size: 24px; margin-bottom: 16px;">📊</div>
+                <h4 style="margin-bottom: 8px;">Model Performance</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">Baseline accuracy, precision, recall, and ROC-AUC metrics</p>
+            </div>
+        </a>
+        
+        <a href="/cross-llm" style="text-decoration: none; color: inherit;">
+            <div class="card">
+                <div style="font-size: 24px; margin-bottom: 16px;">🌐</div>
+                <h4 style="margin-bottom: 8px;">Cross-LLM Testing</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">Generalization research across ChatGPT, Claude, Gemini</p>
+            </div>
+        </a>
+        
+        <a href="/robustness" style="text-decoration: none; color: inherit;">
+            <div class="card">
+                <div style="font-size: 24px; margin-bottom: 16px;">🛡️</div>
+                <h4 style="margin-bottom: 8px;">Robustness Testing</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">Paraphrasing attacks and adversarial evaluation</p>
+            </div>
+        </a>
+        
+        <a href="/features" style="text-decoration: none; color: inherit;">
+            <div class="card">
+                <div style="font-size: 24px; margin-bottom: 16px;">⭐</div>
+                <h4 style="margin-bottom: 8px;">Feature Analysis</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">Top discriminative features and linguistic patterns</p>
+            </div>
+        </a>
+        
+        <a href="/error-analysis" style="text-decoration: none; color: inherit;">
+            <div class="card">
+                <div style="font-size: 24px; margin-bottom: 16px;">🐛</div>
+                <h4 style="margin-bottom: 8px;">Error Analysis</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">False positives, false negatives, and failure modes</p>
+            </div>
+        </a>
+        
+        <a href="/history" style="text-decoration: none; color: inherit;">
+            <div class="card">
+                <div style="font-size: 24px; margin-bottom: 16px;">📋</div>
+                <h4 style="margin-bottom: 8px;">Analysis History</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">View all past predictions and download reports</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i>
+    <span>
+        <strong>Disclaimer:</strong> REVIEWGUARD is a research prototype for detecting AI-generated product reviews. 
+        Predictions should not be treated as absolute truth. The system provides probabilistic confidence scores 
+        and should be used as one signal among many, not as definitive proof.
+    </span>
+</div>
+
+<script>
+    // Load and display KPI metrics
+    async function loadMetrics() {
+        try {
+            const response = await fetch('/api/stats');
+            const data = await response.json();
+            
+            document.getElementById('kpi-total').textContent = data.total_predictions || 0;
+            document.getElementById('kpi-ai').textContent = data.ai_predictions || 0;
+            document.getElementById('kpi-human').textContent = data.human_predictions || 0;
+            document.getElementById('kpi-confidence').textContent = 
+                (data.average_confidence * 100).toFixed(1) + '%';
+        } catch (error) {
+            console.error('Error loading metrics:', error);
+            // Show zeros if error
+            document.getElementById('kpi-total').textContent = '0';
+            document.getElementById('kpi-ai').textContent = '0';
+            document.getElementById('kpi-human').textContent = '0';
+            document.getElementById('kpi-confidence').textContent = '0%';
+        }
+    }
+
+    // Load metrics when page loads
+    document.addEventListener('DOMContentLoaded', loadMetrics);
+    
+    // Refresh every 30 seconds
+    setInterval(loadMetrics, 30000);
+</script>
+
+{% endblock %}

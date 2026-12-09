@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History - REVIEWGUARD{% endblock %}
+
+{% block page_title %}Analysis History{% endblock %}
+{% block page_subtitle %}Your prediction records{% endblock %}
+
+{% block content %}
+
+<div class="section">
+    <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+        <input type="text" id="search-input" placeholder="Search reviews..." 
+               style="flex: 1; padding: 10px 12px; background: var(--darker-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); font-size: 13px;">
+        <select id="filter-prediction" style="padding: 10px 12px; background: var(--darker-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); font-size: 13px;">
+            <option value="">All Predictions</option>
+            <option value="ai">AI-Generated Only</option>
+            <option value="human">Human-Written Only</option>
+        </select>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Review</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox" style="font-size: 32px; color: var(--text-tertiary); margin-bottom: 12px; display: block;"></i>
+                                <p>No predictions yet. <a href="/analyze" style="color: var(--primary-color); text-decoration: none;">Analyze a review</a> to get started.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadHistory() {
+        try {
+            const response = await fetch('/api/history');
+            const data = await response.json();
+            const tbody = document.getElementById('history-body');
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            No predictions yet.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = data.map(row => `
+                <tr>
+                    <td style="font-size: 12px;">
+                        ${new Date(row.timestamp).toLocaleString()}
+                    </td>
+                    <td style="font-size: 12px; max-width: 300px; overflow: hidden; text-overflow: ellipsis;">
+                        ${row.review_text ? row.review_text.substring(0, 60) + '...' : 'N/A'}
+                    </td>
+                    <td>
+                        <span class="badge ${row.prediction}">
+                            ${row.prediction === 'ai' ? '🤖 AI' : '👤 Human'}
+                        </span>
+                    </td>
+                    <td style="text-align: right; font-weight: 600;">
+                        ${row.confidence ? (row.confidence * 100).toFixed(1) + '%' : 'N/A'}
+                    </td>
+                </tr>
+            `).join('');
+        } catch (error) {
+            console.error('Error loading history:', error);
+            document.getElementById('history-body').innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 40px; color: var(--danger-color);">
+                        <i class="fas fa-exclamation-circle"></i> Error loading history
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+    // Load history on page load
+    document.addEventListener('DOMContentLoaded', loadHistory);
+    
+    // Refresh every 30 seconds
+    setInterval(loadHistory, 30000);
+
+    // Search functionality
+    document.getElementById('search-input').addEventListener('input', function() {
+        const filter = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#history-body tr');
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(filter) ? '' : 'none';
+        });
+    });
+
+    // Filter functionality
+    document.getElementById('filter-prediction').addEventListener('change', function() {
+        const filter = this.value;
+        const rows = document.querySelectorAll('#history-body tr');
+        rows.forEach(row => {
+            if (!filter) {
+                row.style.display = '';
+            } else {
+                const badge = row.querySelector('.badge');
+                row.style.display = badge && badge.classList.contains(filter) ? '' : 'none';
+            }
+        });
+    });
+</script>
+
+{% endblock %}
