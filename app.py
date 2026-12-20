@@ -14,7 +14,7 @@ from datetime import datetime
 
 import joblib
 import numpy as np
-import pandas as pd     
+import pandas as pd
 from flask import Flask, render_template, request, jsonify, send_file
 
 # ============================================================
